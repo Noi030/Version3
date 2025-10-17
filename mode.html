@@ -1,0 +1,308 @@
+<div id="circles" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); flex-wrap: wrap; justify-content: center;">
+    <div style="width:100px; height:100px; border-radius:50%; background:#FFF7C6; margin:10px; text-align:center; line-height:100px;" onclick="startMode('general')">一般模式</div>
+    <div style="width:80px; height:80px; border-radius:50%; background:#DFE9FF; margin:10px; text-align:center; line-height:80px;" onclick="startMode('real')">真實模式</div>
+    <div style="width:120px; height:120px; border-radius:50%; background:#FFFFFF; margin:10px; text-align:center; line-height:120px;" onclick="showLifeWall()">生命牆</div>
+    <div style="width:90px; height:90px; border-radius:50%; background:#FFF7C6; margin:10px; text-align:center; line-height:90px;" onclick="showAbout()">關於我們</div>
+</div>
+  
+
+    <div id="menu">
+        <button onclick="showAbout()">關於我們</button>
+        <button onclick="showLifeWall()">生命小卡牆</button>
+        <button onclick="sharePage()">分享網頁</button>
+        <button onclick="goHome()">回到首頁</button>
+    </div>
+
+    <div id="life-card-form">
+        <h2>生命卡</h2>
+        <label>種族: <input id="race" type="text"></label><button id="random-race" onclick="randomField('race')">隨機</button>
+        <label>姓名: <input id="name" type="text"></label><button id="random-name" onclick="randomField('name')">隨機</button>
+        <label>死因: <input id="cause" type="text"></label><button id="random-cause" onclick="randomField('cause')">隨機</button>
+        <label>祂最想對你說的話: <input id="message" type="text"></label><button onclick="randomField('message')">隨機</button>
+        <button onclick="confirmCard()">確認</button>
+    </div>
+
+    <div id="game">
+        <div id="tutorial">用滑鼠或手指點擊抓住光點，把它放進瓶子裡</div>
+        <div id="bottle">0/30</div>
+        <div id="send-options" class="buttons">
+            <button onclick="send('river')">河</button>
+            <button onclick="send('cloud')">雲</button>
+            <button onclick="send('sling')">彈弓</button>
+        </div>
+        <button style="position:absolute; bottom:20px; right:20px;" onclick="toggleMenu()">選單</button>
+    </div>
+
+    <div id="life-wall"></div>
+
+    <div id="about">
+        <h2>關於我們</h2>
+        <p>團隊: 李芊華、蘇雪云、郭姿妘</p>
+        <h3>創作理念</h3>
+        <p>幽默中的告別: 我希望創造一個「輕鬆又有儀式感」的空間，讓人可以用幽默的方式來處理告別，而不是只有嚴肅或悲傷。</p>
+        <p>萬物皆可送走: 不只是真實生命的離去，小至壞掉的鞋子、一段回憶、一個習慣，都能被送走。這反映了我們生活中面對的「失去」其實無處不在。</p>
+        <p>儀式感的力量: 當我們親手操作（抓光球、放進箱子、送上太空），這個過程會轉化成一種心理釋放。它不只是遊戲，而是一個小小的「心靈告別儀式」。</p>
+        <p>隨機與荒謬的意義: 隨機產生的生命卡，讓告別帶有一點荒謬和驚喜，提醒我們：生命中不確定與偶然的東西，其實也是生活的一部分。</p>
+        <h3>期許</h3>
+        <p>希望玩家會因為荒謬的生命卡設定而發笑，想不斷按下隨機按鈕。即使是幽默的形式，仍會引導玩家反思──我們身邊有哪些「人事物」曾陪伴我們，卻還沒好好說再見。不侷限於生命，任何回憶、物件都值得我們好好說再見。</p>
+        <button onclick="goHome()">返回</button>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="https://example.com/background-music.mp3" type="audio/mpeg"> <!-- 請替換為實際音樂檔案 -->
+    </audio>
+    <audio id="catch-sound">
+        <source src="https://example.com/catch-sound.mp3" type="audio/mpeg"> <!-- 請替換為實際音效檔案 -->
+    </audio>
+    <audio id="break-sound">
+        <source src="https://example.com/break-sound.mp3" type="audio/mpeg"> <!-- 請替換為實際音效檔案 -->
+    </audio>
+
+    <script>
+        // 模擬影片結束，顯示首頁
+        setTimeout(() => {
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('home').style.display = 'flex';
+            document.getElementById('bg-music').play().catch(e => console.log('音樂播放失敗:', e));
+        }, 5000);
+
+      
+        function toggleMenu() {
+            const menu = document.getElementById('menu');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function showCircles() {
+            document.getElementById('circles').style.display = 'flex';
+            document.querySelector('.buttons').style.display = 'none';
+        }
+
+        let mode = '';
+        function startMode(m) {
+            mode = m;
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('circles').style.display = 'none';
+            const form = document.getElementById('life-card-form');
+            form.style.display = 'flex';
+            if (m === 'real') {
+                document.getElementById('random-race').style.display = 'none';
+                document.getElementById('random-name').style.display = 'none';
+                document.getElementById('random-cause').style.display = 'none';
+            } else {
+                document.getElementById('random-race').style.display = 'inline';
+                document.getElementById('random-name').style.display = 'inline';
+                document.getElementById('random-cause').style.display = 'inline';
+            }
+        }
+
+        const randomData = {
+            race: ['人類', '貓', '狗', '植物', '物品'],
+            name: ['王曉明', '小花', '阿明', '綠綠', '舊鞋子'],
+            cause: ['吃提拉米蘇時呼吸導致嗆死', '老死', '意外', '壞掉', '遺忘'],
+            message: ['謝謝你', '還不錯', '困惑中', '再見', '永別']
+        };
+
+        function randomField(field) {
+            const input = document.getElementById(field);
+            const options = randomData[field];
+            input.value = options[Math.floor(Math.random() * options.length)];
+        }
+
+        function confirmCard() {
+            const race = document.getElementById('race').value;
+            const name = document.getElementById('name').value;
+            const cause = document.getElementById('cause').value;
+            const message = document.getElementById('message').value;
+            if (!race || !name || !cause || !message) {
+                alert('請填寫所有欄位');
+                return;
+            }
+            if (confirm(`種族: ${race}\n姓名: ${name}\n死因: ${cause}\n訊息: ${message}\n確認資訊?`)) {
+                if (confirm('是否建立生命檔案?')) {
+                    // 生成PNG
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 400;
+                    canvas.height = 300;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, 400, 300);
+                    ctx.fillStyle = '#000';
+                    ctx.font = '20px Arial';
+                    ctx.fillText(`種族: ${race}`, 20, 50);
+                    ctx.fillText(`姓名: ${name}`, 20, 100);
+                    ctx.fillText(`死因: ${cause}`, 20, 150);
+                    ctx.fillText(`訊息: ${message}`, 20, 200);
+                    const link = document.createElement('a');
+                    link.download = 'life-card.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+
+                    if (confirm('是否上傳到生命小卡牆?')) {
+                        let cards = JSON.parse(localStorage.getItem('lifeCards')) || [];
+                        cards.push({race, name, cause, message});
+                        localStorage.setItem('lifeCards', JSON.stringify(cards));
+                        alert('已上傳至生命小卡牆');
+                    }
+                }
+                startGame();
+            }
+        }
+
+        let pointsCollected = 0;
+let totalPointsNeeded = 10;
+let lightPoints = [];  // 陣列追蹤所有光點和它們的 interval
+let gameContainer = null;  // 記錄容器
+
+function startGame() {
+    // 強制清空所有舊光點（全局）
+    document.querySelectorAll('.light-point').forEach(p => p.remove());
+    lightPoints.forEach(info => clearInterval(info.interval));  // 清所有動畫
+    lightPoints = [];  // 重置陣列
+    
+    document.getElementById('life-card-form').style.display = 'none';
+    gameContainer = document.getElementById('game');
+    gameContainer.style.display = 'block';
+    pointsCollected = 0;
+    document.getElementById('bottle').innerText = '0/' + totalPointsNeeded;
+    document.getElementById('send-options').style.display = 'none';
+    
+    // 初始生成 30 個
+    console.log('生成初始 30 個光點');  // 除錯
+    for (let i = 0; i < totalPointsNeeded; i++) {
+        createLightPoint(gameContainer);
+    }
+    
+    setTimeout(() => document.getElementById('tutorial').style.display = 'none', 5000);
+}
+
+function createLightPoint(container) {
+    if (lightPoints.length >= totalPointsNeeded) {
+        console.warn('光點已滿，不再生成');
+        return;
+    }
+    
+    const point = document.createElement('div');
+    point.className = 'light-point';
+    point.style.left = Math.random() * 90 + '%';
+    point.style.top = Math.random() * 80 + '%';
+    
+    const moveInterval = setInterval(() => {
+        if (point.parentNode) {
+            let left = parseFloat(point.style.left) + (Math.random() - 0.5) * 4; // 位移放大到 ±2%
+            let top = parseFloat(point.style.top) + (Math.random() - 0.5) * 2; // 位移放大到 ±1%
+            if (left < 0) left = 0;
+            if (left > 90) left = 90;
+            if (top < 0) top = 0;
+            if (top > 80) top = 80;
+            point.style.left = left + '%';
+            point.style.top = top + '%';
+        } else {
+            clearInterval(moveInterval);
+        }
+    }, 500); // 間隔縮短到 500ms
+    
+    lightPoints.push({ element: point, interval: moveInterval });
+    
+    const catchPoint = (e) => {
+        e.preventDefault();
+        if (!point.parentNode) return;
+        
+        document.getElementById('catch-sound').play().catch(e => console.log('音效播放失敗:', e));
+        point.remove();
+        
+        const index = lightPoints.findIndex(info => info.element === point);
+        if (index > -1) {
+            clearInterval(lightPoints[index].interval);
+            lightPoints.splice(index, 1);
+        }
+        
+        pointsCollected++;
+        document.getElementById('bottle').innerText = pointsCollected + '/' + totalPointsNeeded;
+        console.log(`捕捉後: ${pointsCollected} 已收集, ${lightPoints.length} 剩餘畫面`);
+        
+        if (pointsCollected < totalPointsNeeded) {
+            createLightPoint(gameContainer);
+        }
+        
+        if (pointsCollected >= totalPointsNeeded) {
+            document.getElementById('send-options').style.display = 'flex';
+        }
+    };
+    point.onclick = catchPoint;
+    point.ontouchstart = catchPoint;
+    
+    container.appendChild(point);
+    console.log(`新增光點，總畫面: ${lightPoints.length}`);
+}
+
+function send(method) {
+    document.getElementById('break-sound').play().catch(e => console.log('音效播放失敗:', e));
+    const successRate = 0.7;
+    if (Math.random() < successRate) {
+        const msg = randomData.message[Math.floor(Math.random() * randomData.message.length)];
+        if (confirm(`已經送到祂那裡。祂說: ${msg}\n是否回到首頁？`)) {
+            console.log('玩家選擇回到首頁'); // 除錯
+            goHome();
+        } else {
+            console.log('玩家選擇繼續遊戲'); // 除錯
+            resetGame();
+        }
+    } else {
+        let eventMsg = '';
+        if (method === 'river') eventMsg = '水流湍急，瓶子被岩石弄破了';
+        else if (method === 'cloud') eventMsg = '遇到颱風，瓶子沒送到';
+        else if (method === 'sling') eventMsg = '射到小鳥了...';
+        alert(`瓶子破掉! ${eventMsg} 重新蒐集。`);
+        console.log('送出失敗，重置遊戲'); // 除錯
+        resetGame();
+    }
+}
+
+function goHome() {
+    console.log('執行 goHome'); // 除錯
+    // 清空遊戲狀態
+    pointsCollected = 0;
+    document.getElementById('bottle').innerText = '0/30';
+    document.getElementById('send-options').style.display = 'none';
+    document.querySelectorAll('.light-point').forEach(p => p.remove());
+    lightPoints.forEach(info => clearInterval(info.interval));
+    lightPoints = [];
+    
+    // 強制設置所有頁面顯示狀態
+    const pages = ['game', 'life-card-form', 'life-wall', 'about', 'circles', 'intro', 'menu'];
+    pages.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+    
+    // 顯示首頁
+    const home = document.getElementById('home');
+    if (home) {
+        home.style.display = 'flex';
+        console.log('首頁已顯示'); // 除錯
+    } else {
+        console.error('首頁元素 (#home) 不存在'); // 除錯
+    }
+    
+    // 確保按鈕顯示
+    const buttons = document.querySelector('.buttons');
+    if (buttons) {
+        buttons.style.display = 'flex';
+        console.log('首頁按鈕已顯示'); // 除錯
+    } else {
+        console.error('按鈕元素 (.buttons) 不存在'); // 除錯
+    }
+}
+
+// 確保 resetGame 和其他函數不變（僅供參考）
+function resetGame() {
+    console.log('重置遊戲: 清空所有');
+    pointsCollected = 0;
+    document.getElementById('bottle').innerText = '0/30';
+    document.getElementById('send-options').style.display = 'none';
+    document.querySelectorAll('.light-point').forEach(p => p.remove());
+    lightPoints.forEach(info => clearInterval(info.interval));
+    lightPoints = [];
+    startGame();
+}
+    </script>

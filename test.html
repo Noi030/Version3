@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8" />
+    <title>測試按鈕顯示</title>
+    <style>
+        .hidden {
+            display: none;
+        }
+        #send-options {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <button id="toggle-options">選擇送出方式</button>
+
+    <div id="send-options" class="hidden">
+        <button id="river">放進水裡漂走</button>
+        <button id="cloud">放到雲上飄走</button>
+        <button id="sling">用彈弓射出</button>
+    </div>
+
+    <script>
+        document.getElementById('toggle-options').addEventListener('click', () => {
+            document.getElementById('send-options').classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

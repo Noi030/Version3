@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>掰了個bye - 遊戲</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: "Microsoft JhengHei", sans-serif;
+      background-color: #292a4a;
+    }
+
+    /* 光點背景容器 */
+    #light-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none; /* 不擋按鈕 */
+      z-index: 0;
+    }
+
+    /* 光點樣式 */
+    .light-point {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, yellow, rgba(255, 255, 0, 0.2));
+      border-radius: 50%;
+      cursor: pointer;
+      animation: blink 1s infinite ease-in-out, floatUpDown 3s infinite ease-in-out;
+      pointer-events: auto; /* 可點擊 */
+      z-index: 1;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    @keyframes floatUpDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* UI 區域 */
+    #game-area {
+      position: relative;
+      z-index: 10;
+      color: white;
+      text-align: center;
+      padding-top: 50px;
+    }
+
+    .title {
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+
+    #send-btn {
+      padding: 10px 20px;
+      background: #FFF7C6;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="light-background"></div>
+
+  <div id="game-area">
+    <h1 class="title">收集光點，幫助生命完成最後的旅程</h1>
+    <button id="send-btn">送出瓶子</button>
+    <div id="bottle">0/10</div>
+  </div>
+
+  <script>
+    let pointsCollected = 0;
+    const totalPointsNeeded = 10;
+    const lightPoints = [];
+    let gameContainer = document.getElementById('light-background');
+
+    function startGame() {
+      // 清空現有光點
+      lightPoints.forEach(info => {
+        clearInterval(info.interval);
+        if (info.element.parentNode) {
+          info.element.remove();
+        }
+      });
+      lightPoints.length = 0;
+      pointsCollected = 0;
+      document.getElementById('bottle').innerText = '0/' + totalPointsNeeded;
+
+      // 建立光點
+      for (let i = 0; i < totalPointsNeeded; i++) {
+        createLightPoint(gameContainer);
+      }
+    }
+
+    function createLightPoint(container) {
+      const point = document.createElement('div');
+      point.className = 'light-point';
+
+      const screenWidth = window.innerWidth;
+      const screenHeight = window.innerHeight;
+
+      let left = Math.random() * (screenWidth - 40);
+      let top = Math.random() * (screenHeight - 40);
+
+      point.style.left = `${left}px`;
+      point.style.top = `${top}px`;
+
+      const moveInterval = setInterval(() => {
+        if (!point.parentNode) {
+          clearInterval(moveInterval);
+          return;
+        }
+
+        let currentLeft = parseFloat(point.style.left) + (Math.random() - 0.5) * 10;
+        let currentTop = parseFloat(point.style.top) + (Math.random() - 0.5) * 10;
+
+        currentLeft = Math.max(0, Math.min(window.innerWidth - 20, currentLeft));
+        currentTop = Math.max(0, Math.min(window.innerHeight - 20, currentTop));
+
+        point.style.left = currentLeft + 'px';
+        point.style.top = currentTop + 'px';
+      }, 300);
+
+      function catchPoint(e) {
+        e.preventDefault();
+        if (!point.parentNode) return;
+
+        point.remove();
+        clearInterval(moveInterval);
+
+        const index = lightPoints.findIndex(info => info.element === point);
+        if (index > -1) {
+          lightPoints.splice(index, 1);
+        }
+
+        pointsCollected++;
+        document.getElementById('bottle').innerText = pointsCollected + '/' + totalPointsNeeded;
+      }
+
+      point.addEventListener('click', catchPoint);
+      point.addEventListener('touchstart', catchPoint);
+
+      container.appendChild(point);
+      lightPoints.push({ element: point, interval: moveInterval });
+    }
+
+    // 自動開始遊戲
+    startGame();
+  </script>
+</body>
+</html>
+
